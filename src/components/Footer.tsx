@@ -152,7 +152,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenResume }) => {
                       onClick={onOpenResume}
                       className="px-5 py-2.5 bg-[#8f2d2d] hover:bg-[#6e2121] text-[#f3dfb8] transition-colors font-engraved text-[10px] tracking-[0.2em] uppercase cursor-pointer"
                     >
-                      Open Dossier
+                      Open Resume
                     </button>
                   </div>
 

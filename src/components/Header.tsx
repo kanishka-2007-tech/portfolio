@@ -133,7 +133,7 @@ export const Header: React.FC<HeaderProps> = ({
             onClick={onOpenResume}
             className="btn-etch h-9 px-4 font-engraved text-[10px] cursor-pointer"
           >
-            Dossier
+            Resume
           </button>
         </div>
 
@@ -220,7 +220,7 @@ export const Header: React.FC<HeaderProps> = ({
                   }}
                   className="btn-brass flex-1 h-10 font-engraved text-[10px]"
                 >
-                  Dossier
+                  Resume
                 </button>
               </div>
             </div>

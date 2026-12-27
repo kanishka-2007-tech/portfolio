@@ -154,7 +154,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenResume }) => {
             onClick={onOpenResume}
             className="px-3 py-2 font-display italic text-lg text-white/80 hover:text-[var(--city-accent)] underline underline-offset-4 transition-colors cursor-pointer"
           >
-            Open Dossier
+            Open Resume
           </button>
         </motion.div>
 

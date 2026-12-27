@@ -87,7 +87,7 @@ export const TerminalDrawer: React.FC<TerminalDrawerProps> = ({
               <span className="text-[var(--manor-brass-bright)] font-semibold">contact</span> — Go to the sealed dispatch letter
             </div>
             <div>
-              <span className="text-[var(--manor-brass-bright)] font-semibold">resume</span> — Open the dossier
+              <span className="text-[var(--manor-brass-bright)] font-semibold">resume</span> — Open the resume
             </div>
             <div>
               <span className="text-[var(--manor-brass-bright)] font-semibold">clear</span> — Clear ledger output
@@ -114,7 +114,7 @@ export const TerminalDrawer: React.FC<TerminalDrawerProps> = ({
         break;
       case 'resume':
         onOpenResume();
-        output = 'Opening the dossier...';
+        output = 'Opening the resume...';
         break;
       default:
         output = `Unknown entry: "${trimmed}". Type "help" for available commands.`;

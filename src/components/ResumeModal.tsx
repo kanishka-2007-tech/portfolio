@@ -52,7 +52,7 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({ isOpen, onClose }) => 
             <div className="p-6 border-b border-[var(--manor-border)] flex justify-between items-center bg-[var(--manor-bg)]/90">
               <div>
                 <p className="font-engraved text-[9px] tracking-[0.28em] uppercase text-[var(--manor-brass-bright)]">
-                  Personal Dossier · Curriculum Vitae
+                  Resume · Curriculum Vitae
                 </p>
                 <h3 className="font-display text-3xl font-semibold text-[var(--manor-ink)]">
                   {USER_BIO.name}
@@ -71,7 +71,7 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({ isOpen, onClose }) => 
                 <button
                   type="button"
                   onClick={onClose}
-                  aria-label="Close resume dossier"
+                  aria-label="Close resume"
                   className="p-2 text-[var(--manor-muted)] hover:text-[var(--manor-brass-bright)] transition-colors cursor-pointer"
                 >
                   <span className="material-symbols-outlined text-2xl">close</span>
@@ -199,7 +199,7 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({ isOpen, onClose }) => 
                 onClick={onClose}
                 className="btn-brass px-5 py-2 font-engraved text-[10px] cursor-pointer"
               >
-                Close Dossier
+                Close Resume
               </button>
             </div>
           </motion.div>
