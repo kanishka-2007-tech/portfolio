@@ -1,138 +1,226 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
+import { motion, useScroll, useSpring, AnimatePresence } from 'motion/react';
 import { EXPERIENCE_DATA, ACHIEVEMENTS_DATA } from '../data/portfolioData';
+import { ChapterHeader } from './ChapterHeader';
 
 export const ExperienceAndAchievements: React.FC = () => {
   const [expandedExp, setExpandedExp] = useState<string | null>(null);
   const [expandedAch, setExpandedAch] = useState<string | null>(null);
 
+  const timelineRef = useRef<HTMLDivElement | null>(null);
+  const { scrollYProgress } = useScroll({
+    target: timelineRef,
+    offset: ['start 75%', 'end 65%']
+  });
+
+  const spineScale = useSpring(scrollYProgress, { stiffness: 110, damping: 26 });
+
   return (
-    <section id="experience" className="mb-[80px] md:mb-[120px]">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
-        {/* Experience Column */}
-        <div>
-          <h2 className="font-geist text-2xl md:text-3xl font-bold text-[#d4e4fa] mb-8 border-b border-[#3b494b]/30 pb-4">
-            Experience
-          </h2>
-          <div className="space-y-6">
-            {EXPERIENCE_DATA.map((exp) => {
-              const isExpanded = expandedExp === exp.id;
-              return (
-                <div
-                  key={exp.id}
-                  className="glass-card card-laser-border rounded-xl p-6 transition-all duration-300 hover:border-[#00f0ff]/40"
+    <section
+      id="experience"
+      className="relative min-h-[96vh] flex flex-col justify-center py-28 md:py-36 px-4 sm:px-8 md:px-14 max-w-[1280px] mx-auto"
+    >
+      <ChapterHeader
+        numeral="04"
+        eyebrow="Chronicle Spire"
+        title="Service, Open Source & Honors"
+        subtitle="Ascending the golden megaspire where every milestone lights up along a scroll-drawn central beacon."
+      />
+
+      <div ref={timelineRef} className="relative">
+        <div
+          aria-hidden="true"
+          className="hidden md:block absolute left-1/2 -translate-x-1/2 top-0 bottom-0 w-px bg-white/15"
+        />
+        <motion.div
+          aria-hidden="true"
+          style={{
+            scaleY: spineScale,
+            background: 'var(--city-accent)',
+            boxShadow: '0 0 18px var(--city-accent)'
+          }}
+          className="hidden md:block absolute left-1/2 -translate-x-1/2 top-0 bottom-0 w-[2px] origin-top"
+        />
+
+        <div className="space-y-12 md:space-y-16">
+          {EXPERIENCE_DATA.map((exp) => {
+            const isExpanded = expandedExp === exp.id;
+            return (
+              <div key={exp.id} className="relative md:grid md:grid-cols-2 md:gap-12 items-start">
+                <span
+                  aria-hidden="true"
+                  className="hidden md:block absolute left-1/2 -translate-x-1/2 top-8 w-3.5 h-3.5 rotate-45 bg-[#0a0f18] border-2 z-10"
+                  style={{
+                    borderColor: 'var(--city-accent)',
+                    boxShadow: '0 0 14px var(--city-accent)'
+                  }}
+                />
+
+                <motion.div
+                  initial={{ opacity: 0, x: -42, rotateY: -8 }}
+                  whileInView={{ opacity: 1, x: 0, rotateY: 0 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
+                  className="manor-plate p-7 sm:p-8"
                 >
-                  <div className="flex justify-between items-start mb-2">
-                    <h3 className="font-body-lg text-lg font-bold text-[#d4e4fa]">
-                      {exp.title}
-                    </h3>
-                    <span className="font-label-sm text-[11px] text-[#b9cacb] bg-[#0d1c2d] px-2.5 py-1 rounded border border-[#3b494b]/40">
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <span className="font-mono-code text-[9.5px] tracking-[0.24em] uppercase text-[var(--city-accent)]">
+                      Experience Entry
+                    </span>
+                    <span className="font-mono-code text-[10.5px] text-white/65 border border-white/15 px-2.5 py-0.5">
                       {exp.duration}
                     </span>
                   </div>
 
-                  <p className="font-label-sm text-xs text-[#00f0ff] mb-4">
-                    {exp.role} • {exp.company}
+                  <h3 className="font-display text-3xl font-semibold text-white">
+                    {exp.title}
+                  </h3>
+                  <p className="font-display italic text-base text-[var(--city-accent)] mt-1">
+                    {exp.role} · {exp.company}
                   </p>
 
-                  <p className="font-body-md text-sm text-[#b9cacb] leading-relaxed mb-4">
+                  <p className="text-sm leading-relaxed text-white/70 mt-4">
                     {exp.description}
                   </p>
 
-                  {/* Highlights Bullet List */}
-                  {isExpanded && (
-                    <div className="mt-4 pt-4 border-t border-[#3b494b]/30 space-y-2 animate-in fade-in duration-200">
-                      <div className="font-label-sm text-xs text-[#00f0ff] font-semibold mb-2">
-                        Key Contributions & Impact:
-                      </div>
-                      {exp.highlights.map((item, idx) => (
-                        <div key={idx} className="flex items-start gap-2 text-xs font-body-md text-[#b9cacb]">
-                          <span className="text-[#00f0ff] font-bold mt-0.5">›</span>
-                          <span>{item}</span>
+                  <AnimatePresence initial={false}>
+                    {isExpanded && (
+                      <motion.div
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: 'auto' }}
+                        exit={{ opacity: 0, height: 0 }}
+                        transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+                        className="overflow-hidden"
+                      >
+                        <div className="mt-5 pt-5 border-t border-white/15 space-y-2.5">
+                          <p className="font-mono-code text-[10px] tracking-[0.2em] uppercase text-[var(--city-accent)]">
+                            Key Contributions
+                          </p>
+                          {exp.highlights.map((item, idx) => (
+                            <div key={idx} className="flex items-start gap-2.5 text-xs text-white/85 leading-relaxed">
+                              <span className="text-[var(--city-accent)] mt-0.5">◆</span>
+                              <span>{item}</span>
+                            </div>
+                          ))}
+                          <div className="flex flex-wrap gap-2 pt-3">
+                            {exp.skills.map((skill) => (
+                              <span key={skill} className="manor-tag font-mono-code text-[10px] px-2 py-0.5">
+                                {skill}
+                              </span>
+                            ))}
+                          </div>
                         </div>
-                      ))}
-                      <div className="flex flex-wrap gap-2 pt-3">
-                        {exp.skills.map((skill) => (
-                          <span key={skill} className="chip font-label-sm text-[10px] px-2 py-0.5 rounded">
-                            {skill}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  )}
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
 
                   <button
+                    type="button"
                     onClick={() => setExpandedExp(isExpanded ? null : exp.id)}
-                    className="mt-4 font-label-sm text-xs text-[#00f0ff] hover:underline flex items-center gap-1 cursor-pointer"
+                    className="mt-5 font-mono-code text-[10px] tracking-[0.2em] uppercase text-[var(--city-accent)] hover:underline flex items-center gap-1.5 cursor-pointer"
                   >
-                    <span>{isExpanded ? 'Show Less' : 'View Impact & Highlights'}</span>
-                    <span className="material-symbols-outlined text-sm">
+                    <span>{isExpanded ? 'Collapse Ledger' : 'Unfold Impact & Highlights'}</span>
+                    <span className="material-symbols-outlined text-[15px]">
                       {isExpanded ? 'expand_less' : 'expand_more'}
                     </span>
                   </button>
-                </div>
-              );
-            })}
-          </div>
-        </div>
+                </motion.div>
 
-        {/* Achievements Column */}
-        <div>
-          <h2 className="font-geist text-2xl md:text-3xl font-bold text-[#d4e4fa] mb-8 border-b border-[#3b494b]/30 pb-4">
-            Achievements
-          </h2>
-          <div className="space-y-6">
-            {ACHIEVEMENTS_DATA.map((ach) => {
-              const isExpanded = expandedAch === ach.id;
-              return (
-                <div
-                  key={ach.id}
-                  className="glass-card card-laser-border rounded-xl p-6 transition-all duration-300 hover:border-[#00f0ff]/40"
+                <div className="hidden md:flex items-center h-full pt-7 pl-4">
+                  <span className="font-display italic text-xl text-white/60">
+                    “Open source is where craft meets community.”
+                  </span>
+                </div>
+              </div>
+            );
+          })}
+
+          {ACHIEVEMENTS_DATA.map((ach) => {
+            const isExpanded = expandedAch === ach.id;
+            return (
+              <div key={ach.id} className="relative md:grid md:grid-cols-2 md:gap-12 items-start">
+                <span
+                  aria-hidden="true"
+                  className="hidden md:block absolute left-1/2 -translate-x-1/2 top-8 w-3.5 h-3.5 rotate-45 bg-[#0a0f18] border-2 z-10"
+                  style={{
+                    borderColor: 'var(--city-accent)',
+                    boxShadow: '0 0 14px var(--city-accent)'
+                  }}
+                />
+
+                <div className="hidden md:flex items-center justify-end h-full pt-7 pr-4 text-right">
+                  <span className="font-display italic text-xl text-white/60">
+                    “Distinctions forged in cloud architecture.”
+                  </span>
+                </div>
+
+                <motion.div
+                  initial={{ opacity: 0, x: 42, rotateY: 8 }}
+                  whileInView={{ opacity: 1, x: 0, rotateY: 0 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
+                  className="manor-plate p-7 sm:p-8"
                 >
-                  <div className="flex justify-between items-start mb-2">
-                    <h3 className="font-body-lg text-lg font-bold text-[#d4e4fa]">
-                      {ach.title}
-                    </h3>
-                    <span className="font-label-sm text-[11px] text-[#00f0ff] bg-[#0d1c2d] px-2.5 py-1 rounded border border-[#3131c0]/50">
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <span className="font-mono-code text-[9.5px] tracking-[0.24em] uppercase text-[var(--city-accent)]">
+                      Honor & Distinction
+                    </span>
+                    <span className="font-mono-code text-[10.5px] text-white/65 border border-white/15 px-2.5 py-0.5">
                       {ach.date}
                     </span>
                   </div>
 
-                  <p className="font-label-sm text-xs text-[#00f0ff] mb-4">
-                    {ach.role} • {ach.organization}
+                  <h3 className="font-display text-3xl font-semibold text-white">
+                    {ach.title}
+                  </h3>
+                  <p className="font-display italic text-base text-[var(--city-accent)] mt-1">
+                    {ach.role} · {ach.organization}
                   </p>
 
-                  <p className="font-body-md text-sm text-[#b9cacb] leading-relaxed mb-4">
+                  <p className="text-sm leading-relaxed text-white/70 mt-4">
                     {ach.description}
                   </p>
 
-                  {/* Expanded Details */}
-                  {isExpanded && (
-                    <div className="mt-4 pt-4 border-t border-[#3b494b]/30 space-y-2 animate-in fade-in duration-200">
-                      <div className="font-label-sm text-xs text-[#00f0ff] font-semibold mb-2">
-                        Earned Cloud Badges & Competencies:
-                      </div>
-                      {ach.details.map((detail, idx) => (
-                        <div key={idx} className="flex items-start gap-2 text-xs font-body-md text-[#b9cacb]">
-                          <span className="material-symbols-outlined text-[#00f0ff] text-sm">verified</span>
-                          <span>{detail}</span>
+                  <AnimatePresence initial={false}>
+                    {isExpanded && (
+                      <motion.div
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: 'auto' }}
+                        exit={{ opacity: 0, height: 0 }}
+                        transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+                        className="overflow-hidden"
+                      >
+                        <div className="mt-5 pt-5 border-t border-white/15 space-y-2.5">
+                          <p className="font-mono-code text-[10px] tracking-[0.2em] uppercase text-[var(--city-accent)]">
+                            Earned Badges & Competencies
+                          </p>
+                          {ach.details.map((detail, idx) => (
+                            <div key={idx} className="flex items-start gap-2.5 text-xs text-white/85 leading-relaxed">
+                              <span className="material-symbols-outlined text-[var(--city-accent)] text-[14px] mt-0.5">
+                                verified
+                              </span>
+                              <span>{detail}</span>
+                            </div>
+                          ))}
                         </div>
-                      ))}
-                    </div>
-                  )}
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
 
                   <button
+                    type="button"
                     onClick={() => setExpandedAch(isExpanded ? null : ach.id)}
-                    className="mt-4 font-label-sm text-xs text-[#00f0ff] hover:underline flex items-center gap-1 cursor-pointer"
+                    className="mt-5 font-mono-code text-[10px] tracking-[0.2em] uppercase text-[var(--city-accent)] hover:underline flex items-center gap-1.5 cursor-pointer"
                   >
-                    <span>{isExpanded ? 'Show Less' : 'View Cloud Badges'}</span>
-                    <span className="material-symbols-outlined text-sm">
+                    <span>{isExpanded ? 'Collapse Ledger' : 'Unfold Cloud Badges'}</span>
+                    <span className="material-symbols-outlined text-[15px]">
                       {isExpanded ? 'expand_less' : 'expand_more'}
                     </span>
                   </button>
-                </div>
-              );
-            })}
-          </div>
+                </motion.div>
+              </div>
+            );
+          })}
         </div>
       </div>
     </section>

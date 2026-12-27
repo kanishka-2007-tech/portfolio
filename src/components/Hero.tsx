@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
+import { motion, useScroll, useTransform } from 'motion/react';
 import { USER_BIO } from '../data/portfolioData';
 
 interface HeroProps {
@@ -7,93 +8,186 @@ interface HeroProps {
 
 export const Hero: React.FC<HeroProps> = ({ onOpenResume }) => {
   const [photoAvailable, setPhotoAvailable] = useState(true);
+  const heroRef = useRef<HTMLElement | null>(null);
 
-  const scrollToWork = () => {
-    const element = document.getElementById('work');
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ['start start', 'end start']
+  });
 
-  const scrollToContact = () => {
-    const element = document.getElementById('contact');
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
-    }
+  // Hero text floats gently forward in 3D depth as the camera flies through the gate
+  const contentY = useTransform(scrollYProgress, [0, 1], [0, -85]);
+  const contentScale = useTransform(scrollYProgress, [0, 1], [1, 1.12]);
+  const contentOpacity = useTransform(scrollYProgress, [0, 0.68], [1, 0]);
+  const cueOpacity = useTransform(scrollYProgress, [0, 0.22], [1, 0]);
+
+  const scrollToSection = (id: string) => {
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
   };
 
   return (
-    <section className="min-h-[640px] md:min-h-[716px] flex flex-col justify-center items-center text-center mb-[80px] md:mb-[120px] relative pt-12 md:pt-20">
-      <div className="z-10 max-w-3xl">
-        {/* Professional Photograph */}
-        <div className="flex flex-col items-center mb-8">
-          <div className="relative w-36 h-36 sm:w-44 sm:h-44 rounded-full p-1 bg-gradient-to-br from-[#00f0ff] via-[#3131c0] to-transparent shadow-2xl shadow-[#00f0ff]/20">
-            <div className="w-full h-full rounded-full overflow-hidden border-4 border-[#051424] bg-[#0d1c2d] flex items-center justify-center">
+    <section
+      id="gate"
+      ref={heroRef}
+      className="relative min-h-[100svh] w-full flex flex-col items-center justify-center px-4 sm:px-8 pt-24 pb-20"
+    >
+      {/* Central Floating Spatial Intro over the live 3D City */}
+      <motion.div
+        style={{ y: contentY, scale: contentScale, opacity: contentOpacity }}
+        className="relative z-10 max-w-3xl mx-auto text-center flex flex-col items-center"
+      >
+        {/* Portrait Cameo framed in glowing holographic 3D rings */}
+        <motion.div
+          initial={{ opacity: 0, scale: 0.84, y: 20 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          transition={{ duration: 0.95, ease: [0.16, 1, 0.3, 1] }}
+          className="relative mb-8"
+        >
+          {/* Orbiting outer ring */}
+          <motion.div
+            aria-hidden="true"
+            animate={{ rotate: 360 }}
+            transition={{ duration: 22, repeat: Infinity, ease: 'linear' }}
+            className="absolute -inset-4 rounded-full border border-dashed"
+            style={{ borderColor: 'color-mix(in srgb, var(--city-accent) 45%, transparent)' }}
+          />
+          <div
+            className="w-32 h-32 sm:w-36 sm:h-36 rounded-full p-[3px]"
+            style={{
+              background:
+                'linear-gradient(180deg, var(--city-accent), rgba(255,255,255,0.22), transparent)',
+              boxShadow: '0 0 55px -10px var(--city-accent)'
+            }}
+          >
+            <div className="w-full h-full rounded-full bg-[#090e1c] border border-white/25 overflow-hidden flex items-center justify-center relative">
               {photoAvailable ? (
                 <img
                   src="/professional-photo.jpg"
-                  alt="Professional portrait of Kanishka Gupta"
-                  className="w-full h-full object-cover"
+                  alt="Portrait of Kanishka Gupta"
+                  className="w-full h-full object-cover object-top scale-[1.06]"
                   onError={() => setPhotoAvailable(false)}
                 />
               ) : (
-                <span className="font-geist text-4xl sm:text-5xl font-bold text-[#00f0ff]">KG</span>
+                <span className="font-engraved text-3xl font-semibold text-[var(--city-accent)]">
+                  KG
+                </span>
               )}
             </div>
-            <span className="absolute bottom-1 right-1 w-5 h-5 rounded-full bg-[#00f0ff] border-4 border-[#051424]" />
           </div>
-          <span className="font-label-sm text-[10px] uppercase tracking-[0.22em] text-[#7df4ff]/70 mt-4">
-            Professional Profile
-          </span>
-        </div>
+          <span
+            className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-3 h-3 rounded-full border border-white"
+            style={{
+              backgroundColor: 'var(--city-accent)',
+              boxShadow: '0 0 14px var(--city-accent)'
+            }}
+          />
+        </motion.div>
 
-        {/* Available for Innovation Chip */}
-        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#0d1c2d] border border-[#3131c0]/50 mb-6 text-xs font-label-sm text-[#00f0ff]">
-          <span className="w-2 h-2 rounded-full bg-[#00f0ff] animate-pulse" />
-          <span>BTech Computer Science & Engineering • Open for Roles</span>
-        </div>
+        {/* Sector Badge */}
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.75, delay: 0.16, ease: [0.16, 1, 0.3, 1] }}
+          className="inline-flex items-center gap-2.5 px-4 py-1.5 backdrop-blur-md bg-[#070c18]/55 border mb-5"
+          style={{ borderColor: 'var(--manor-border)' }}
+        >
+          <span
+            className="w-1.5 h-1.5 rounded-full animate-pulse"
+            style={{ backgroundColor: 'var(--city-accent)' }}
+          />
+          <span className="font-mono-code text-[10px] tracking-[0.26em] uppercase text-[var(--city-accent)]">
+            Sector α · Skyline Gate · BTech CSE
+          </span>
+        </motion.div>
 
         {/* Display Headline */}
-        <h1 className="font-geist text-3xl sm:text-5xl lg:text-6xl font-bold text-[#d4e4fa] tracking-tight leading-[1.15] mb-6">
-          {USER_BIO.headline}
-        </h1>
-
-        {/* Bio Body */}
-        <p className="font-body-lg text-base sm:text-lg text-[#b9cacb] leading-relaxed mb-8 max-w-2xl">
-          {USER_BIO.bio}
-        </p>
-
-        {/* Action Buttons */}
-        <div className="flex flex-wrap gap-4 items-center">
-          <button
-            onClick={scrollToWork}
-            className="btn-primary font-label-sm text-xs sm:text-sm px-6 py-3.5 rounded-lg flex items-center gap-2 cursor-pointer group"
+        <div className="overflow-hidden">
+          <motion.h1
+            initial={{ y: '105%', opacity: 0 }}
+            animate={{ y: '0%', opacity: 1 }}
+            transition={{ duration: 1, delay: 0.24, ease: [0.16, 1, 0.3, 1] }}
+            className="font-display text-5xl sm:text-7xl md:text-[88px] font-medium text-white tracking-tight leading-[0.98] drop-shadow-[0_6px_32px_rgba(0,0,0,0.75)]"
           >
-            <span>View Work</span>
-            <span className="material-symbols-outlined text-[16px] group-hover:translate-x-1 transition-transform">
-              arrow_forward
+            Kanishka{' '}
+            <span className="italic" style={{ color: 'var(--city-accent)' }}>
+              Gupta
             </span>
-          </button>
-
-          <button
-            onClick={scrollToContact}
-            className="btn-ghost font-label-sm text-xs sm:text-sm px-6 py-3.5 rounded-lg cursor-pointer text-[#d4e4fa] border-[#d4e4fa]/40 hover:border-[#00f0ff] hover:text-[#00f0ff]"
-          >
-            Contact Me
-          </button>
-
-          <button
-            onClick={onOpenResume}
-            className="text-xs font-label-sm text-[#b9cacb] hover:text-[#00f0ff] underline underline-offset-4 ml-2 transition-colors cursor-pointer"
-          >
-            Read Credentials →
-          </button>
+          </motion.h1>
         </div>
-      </div>
 
-      {/* Abstract decorative background glow */}
-      <div className="absolute right-0 top-1/2 -translate-y-1/2 w-1/3 aspect-square rounded-full bg-[#7df4ff]/5 blur-[100px] pointer-events-none -z-10" />
-      <div className="absolute left-1/4 bottom-0 w-64 h-64 rounded-full bg-[#3131c0]/10 blur-[80px] pointer-events-none -z-10" />
+        {/* Bio */}
+        <motion.p
+          initial={{ opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.85, delay: 0.42, ease: [0.16, 1, 0.3, 1] }}
+          className="font-display italic text-xl sm:text-2xl text-white/85 mt-5 max-w-xl leading-relaxed drop-shadow-[0_4px_20px_rgba(0,0,0,0.85)]"
+        >
+          {USER_BIO.bio}
+        </motion.p>
+
+        {/* CTA Buttons */}
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, delay: 0.58, ease: [0.16, 1, 0.3, 1] }}
+          className="flex flex-wrap items-center justify-center gap-4 mt-9"
+        >
+          <button
+            type="button"
+            onClick={() => scrollToSection('technical-arsenal')}
+            className="btn-brass px-7 py-3.5 font-engraved text-[11px] flex items-center gap-2.5 cursor-pointer"
+          >
+            <span>Enter Next City</span>
+            <span className="material-symbols-outlined text-[16px]">arrow_downward</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => scrollToSection('work')}
+            className="btn-etch px-6 py-3.5 font-engraved text-[11px] cursor-pointer"
+          >
+            Neo Gallery
+          </button>
+
+          <button
+            type="button"
+            onClick={onOpenResume}
+            className="px-3 py-2 font-display italic text-lg text-white/80 hover:text-[var(--city-accent)] underline underline-offset-4 transition-colors cursor-pointer"
+          >
+            Open Dossier
+          </button>
+        </motion.div>
+
+        {/* Interactive 3D hint */}
+        <motion.p
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 1.0, duration: 0.8 }}
+          className="mt-7 font-mono-code text-[9.5px] tracking-[0.22em] uppercase text-white/50"
+        >
+          Move cursor to look around · Click empty sky to pulse · Scroll to fly between 6 cities
+        </motion.p>
+      </motion.div>
+
+      {/* Scroll Cue */}
+      <motion.button
+        type="button"
+        onClick={() => scrollToSection('technical-arsenal')}
+        style={{ opacity: cueOpacity }}
+        className="absolute bottom-7 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-white/70 hover:text-[var(--city-accent)] transition-colors cursor-pointer"
+      >
+        <span className="font-mono-code text-[9px] tracking-[0.3em] uppercase">
+          Scroll to Travel
+        </span>
+        <div className="relative h-11 w-px bg-white/25 overflow-hidden">
+          <motion.span
+            animate={{ y: [-18, 44] }}
+            transition={{ duration: 2.0, repeat: Infinity, ease: 'easeInOut' }}
+            className="block w-px h-5"
+            style={{ backgroundColor: 'var(--city-accent)' }}
+          />
+        </div>
+      </motion.button>
     </section>
   );
 };

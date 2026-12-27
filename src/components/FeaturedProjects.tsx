@@ -1,121 +1,233 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
+import { motion, useScroll, useTransform, AnimatePresence } from 'motion/react';
 import { PROJECTS_DATA } from '../data/portfolioData';
 import { Project } from '../types';
+import { ChapterHeader } from './ChapterHeader';
 
 interface FeaturedProjectsProps {
   onSelectProject: (project: Project) => void;
   onViewAllProjects?: () => void;
 }
 
-export const FeaturedProjects: React.FC<FeaturedProjectsProps> = ({
-  onSelectProject,
-  onViewAllProjects
-}) => {
-  const [filterCategory, setFilterCategory] = useState<string>('All');
+interface GalleryPlateProps {
+  project: Project;
+  index: number;
+  onSelect: (project: Project) => void;
+}
 
-  const categories = ['All', 'Full Stack', 'APIs & Systems', 'Mobile & FinTech'];
+const GalleryPlate: React.FC<GalleryPlateProps> = ({ project, index, onSelect }) => {
+  const plateRef = useRef<HTMLDivElement | null>(null);
+  const { scrollYProgress } = useScroll({
+    target: plateRef,
+    offset: ['start end', 'end start']
+  });
 
-  const filteredProjects = filterCategory === 'All'
-    ? PROJECTS_DATA
-    : PROJECTS_DATA.filter(p => p.category === filterCategory);
+  // 3D depth parallax & tilt as the camera flies past each Neo Gallery monolith
+  const mediaY = useTransform(scrollYProgress, [0, 1], [-30, 30]);
+  const mediaScale = useTransform(scrollYProgress, [0, 0.5, 1], [1.1, 1.0, 1.07]);
+  const cardRotateY = useTransform(
+    scrollYProgress,
+    [0, 0.5, 1],
+    [index % 2 === 0 ? -7 : 7, 0, index % 2 === 0 ? 5 : -5]
+  );
+
+  const reversed = index % 2 === 1;
 
   return (
-    <section id="work" className="mb-[80px] md:mb-[120px]">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end mb-8 border-b border-[#3b494b]/30 pb-4 gap-4">
-        <div>
-          <h2 className="font-geist text-2xl md:text-3xl font-bold text-[#d4e4fa]">Featured Projects</h2>
-          <p className="font-body-md text-sm text-[#b9cacb] mt-1">Enterprise systems, scalable backends, and full-stack solutions</p>
-        </div>
-
-        <div className="flex items-center gap-4">
-          <div className="hidden sm:flex gap-2">
-            {categories.map((cat) => (
-              <button
-                key={cat}
-                onClick={() => setFilterCategory(cat)}
-                className={`font-label-sm text-[11px] px-3 py-1.5 rounded transition-all cursor-pointer ${
-                  filterCategory === cat
-                    ? 'bg-[#00f0ff] text-[#010f1f] font-semibold'
-                    : 'bg-[#0d1c2d] text-[#b9cacb] hover:text-[#d4e4fa]'
-                }`}
+    <div style={{ perspective: 1200 }}>
+      <motion.article
+        ref={plateRef}
+        initial={{ opacity: 0, y: 54, rotateX: 12 }}
+        whileInView={{ opacity: 1, y: 0, rotateX: 0 }}
+        exit={{ opacity: 0, y: 24 }}
+        viewport={{ once: true, amount: 0.18 }}
+        transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
+        style={{ rotateY: cardRotateY, transformStyle: 'preserve-3d' }}
+        onClick={() => onSelect(project)}
+        className="manor-plate grid grid-cols-1 lg:grid-cols-12 gap-0 overflow-hidden cursor-pointer group"
+      >
+        {/* Framed Media / Manuscript */}
+        <div
+          className={`relative lg:col-span-7 min-h-[260px] sm:min-h-[340px] lg:min-h-[385px] overflow-hidden border-b lg:border-b-0 border-white/10 ${
+            reversed ? 'lg:order-2 lg:border-l' : 'lg:border-r'
+          } bg-[#060912]/80`}
+        >
+          <motion.div
+            style={{ y: mediaY, scale: mediaScale }}
+            className="absolute inset-0 w-full h-full flex items-center justify-center"
+          >
+            {project.isCodeSnippet ? (
+              <div
+                className="w-full h-full p-7 sm:p-10 flex flex-col justify-center"
+                style={{
+                  background:
+                    'radial-gradient(ellipse at 20% 20%, color-mix(in srgb, var(--city-accent) 16%, transparent), transparent 65%)'
+                }}
               >
-                {cat}
-              </button>
-            ))}
-          </div>
-
-          <button
-            onClick={onViewAllProjects}
-            className="font-label-sm text-xs text-[#00f0ff] hover:text-[#5ceeff] transition-colors flex items-center gap-1 cursor-pointer"
-          >
-            <span>View All</span>
-            <span className="material-symbols-outlined text-[14px]">chevron_right</span>
-          </button>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
-        {filteredProjects.map((project) => (
-          <div
-            key={project.id}
-            onClick={() => onSelectProject(project)}
-            className="glass-card card-laser-border rounded-xl p-6 flex flex-col h-full transition-all duration-300 hover:scale-[1.01] cursor-pointer group"
-          >
-            {/* Project Banner Image / Code Box */}
-            <div className="w-full h-48 rounded-lg mb-6 overflow-hidden relative bg-[#0d1c2d] border border-[#3b494b]/30 group-hover:border-[#00f0ff]/40 transition-colors">
-              {project.isCodeSnippet ? (
-                <div className="absolute inset-0 flex items-center justify-center p-3">
-                  <div className="bg-[#000000] w-full h-full rounded border border-[#3b494b]/30 p-3.5 font-label-sm text-xs text-[#7df4ff]/80 overflow-hidden shadow-inner">
-                    <pre className="font-mono-code leading-relaxed">
-                      <code>{project.codeSnippet}</code>
-                    </pre>
+                <div className="border border-white/15 bg-[#070b16]/85 p-5 sm:p-7 backdrop-blur-md shadow-2xl">
+                  <div className="flex items-center justify-between border-b border-white/10 pb-3 mb-4">
+                    <span className="font-mono-code text-[9.5px] tracking-[0.24em] uppercase text-[var(--city-accent)]">
+                      Display Slab // 0{index + 1}
+                    </span>
+                    <span
+                      className="w-2 h-2 rounded-full"
+                      style={{ backgroundColor: 'var(--city-accent)' }}
+                    />
                   </div>
+                  <pre className="font-mono-code text-xs sm:text-[13px] leading-relaxed text-white/85 whitespace-pre-wrap">
+                    <code>{project.codeSnippet}</code>
+                  </pre>
                 </div>
-              ) : (
-                <img
-                  src={project.image}
-                  alt={project.title}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  loading="lazy"
-                />
-              )}
-              <div className="absolute top-3 right-3 bg-[#010f1f]/80 backdrop-blur-md border border-[#3131c0]/50 px-2 py-0.5 rounded text-[10px] font-label-sm text-[#00f0ff]">
-                {project.category}
               </div>
-            </div>
+            ) : (
+              <img
+                src={project.image}
+                alt={project.title}
+                loading="lazy"
+                className="w-full h-full object-cover opacity-90 group-hover:opacity-100 transition-opacity duration-500"
+              />
+            )}
+          </motion.div>
 
-            {/* Tag Chips */}
-            <div className="flex gap-2 mb-4 flex-wrap">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(180deg, rgba(6,9,18,0.22) 0%, transparent 40%, rgba(6,9,18,0.58) 100%)'
+            }}
+          />
+
+          <div
+            className="absolute top-4 left-4 bg-[#070b16]/80 backdrop-blur-md border px-3 py-1 font-mono-code text-[9px] tracking-[0.24em] uppercase text-[var(--city-accent)]"
+            style={{ borderColor: 'var(--manor-border)' }}
+          >
+            Plate 0{index + 1} · {project.category}
+          </div>
+        </div>
+
+        {/* Info Panel */}
+        <div
+          className={`lg:col-span-5 p-7 sm:p-10 flex flex-col justify-between ${
+            reversed ? 'lg:order-1' : ''
+          }`}
+        >
+          <div>
+            <p className="font-mono-code text-[9.5px] tracking-[0.24em] uppercase text-[var(--city-accent)] mb-3">
+              Exhibited Work
+            </p>
+            <h3 className="font-display text-3xl sm:text-4xl lg:text-[42px] font-medium text-white group-hover:text-[var(--city-accent)] transition-colors leading-[1.06]">
+              {project.title}
+            </h3>
+            <p className="font-display italic text-lg text-white/75 mt-2">
+              {project.subtitle}
+            </p>
+
+            <div className="w-12 h-px bg-[var(--city-accent)]/70 my-5" />
+
+            <p className="text-sm leading-relaxed text-white/70">
+              {project.description}
+            </p>
+
+            <div className="flex flex-wrap gap-2 mt-6">
               {project.tags.map((tag) => (
-                <span key={tag} className="chip font-label-sm text-[11px] px-2.5 py-1 rounded">
+                <span key={tag} className="manor-tag font-mono-code text-[10px] px-2.5 py-1">
                   {tag}
                 </span>
               ))}
             </div>
-
-            {/* Title & Description */}
-            <h3 className="font-body-lg text-lg font-bold text-[#d4e4fa] mb-2 group-hover:text-[#00f0ff] transition-colors">
-              {project.title}
-            </h3>
-            <p className="font-body-md text-sm text-[#b9cacb] flex-grow mb-6 leading-relaxed">
-              {project.description}
-            </p>
-
-            {/* Link Action */}
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                onSelectProject(project);
-              }}
-              className="font-label-sm text-xs text-[#00f0ff] hover:text-[#5ceeff] transition-colors flex items-center gap-1 mt-auto w-fit font-semibold"
-            >
-              <span>{project.linkText}</span>
-              <span className="material-symbols-outlined text-[14px] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform">
-                arrow_outward
-              </span>
-            </button>
           </div>
-        ))}
+
+          <div className="pt-8 mt-8 border-t border-white/10 flex items-center justify-between">
+            <span className="font-mono-code text-[10px] tracking-[0.22em] uppercase text-[var(--city-accent)] flex items-center gap-2 group-hover:gap-3 transition-all">
+              <span>Inspect Slab</span>
+              <span className="material-symbols-outlined text-[15px]">arrow_forward</span>
+            </span>
+            <span className="font-display italic text-sm text-white/55">
+              {project.linkText}
+            </span>
+          </div>
+        </div>
+      </motion.article>
+    </div>
+  );
+};
+
+export const FeaturedProjects: React.FC<FeaturedProjectsProps> = ({ onSelectProject }) => {
+  const [filterCategory, setFilterCategory] = useState<string>('All');
+  const categories = ['All', 'Full Stack', 'APIs & Systems', 'Mobile & FinTech'];
+
+  const filteredProjects =
+    filterCategory === 'All'
+      ? PROJECTS_DATA
+      : PROJECTS_DATA.filter((p) => p.category === filterCategory);
+
+  return (
+    <section
+      id="work"
+      className="relative min-h-[100vh] py-28 md:py-36 px-4 sm:px-8 md:px-14 max-w-[1280px] mx-auto"
+    >
+      <ChapterHeader
+        numeral="03"
+        eyebrow="Neo Gallery Quarter"
+        title="Selected Works & Slabs"
+        subtitle="Passing beneath the skybridges of the violet Neo Gallery, each glass project monolith rotates with your scroll."
+      />
+
+      <div className="flex flex-wrap gap-x-6 gap-y-3 mb-12 border-b border-white/15 pb-3">
+        {categories.map((cat) => {
+          const isActive = filterCategory === cat;
+          return (
+            <button
+              key={cat}
+              type="button"
+              onClick={() => setFilterCategory(cat)}
+              className={`relative pb-2.5 font-mono-code text-[10.5px] tracking-[0.18em] uppercase transition-colors cursor-pointer ${
+                isActive ? 'text-[var(--city-accent)]' : 'text-white/60 hover:text-white'
+              }`}
+            >
+              {cat}
+              {isActive && (
+                <motion.span
+                  layoutId="gallery-active-tab"
+                  transition={{ type: 'spring', stiffness: 360, damping: 32 }}
+                  className="absolute left-0 right-0 -bottom-[13px] h-[2px]"
+                  style={{
+                    backgroundColor: 'var(--city-accent)',
+                    boxShadow: '0 0 12px var(--city-accent)'
+                  }}
+                />
+              )}
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="space-y-14 md:space-y-20">
+        <AnimatePresence mode="popLayout">
+          {filteredProjects.length > 0 ? (
+            filteredProjects.map((project, idx) => (
+              <GalleryPlate
+                key={project.id}
+                project={project}
+                index={idx}
+                onSelect={onSelectProject}
+              />
+            ))
+          ) : (
+            <motion.div
+              key="empty"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="manor-plate p-12 text-center"
+            >
+              <p className="font-display italic text-2xl text-white/65">
+                This gallery alcove awaits its next commission.
+              </p>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     </section>
   );

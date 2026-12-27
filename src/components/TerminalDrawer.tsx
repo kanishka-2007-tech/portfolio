@@ -1,5 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { SKILLS_DATA, PROJECTS_DATA, EXPERIENCE_DATA, USER_BIO } from '../data/portfolioData';
+import { motion, AnimatePresence } from 'motion/react';
+import {
+  SKILLS_DATA,
+  PROJECTS_DATA,
+  EXPERIENCE_DATA,
+  USER_BIO
+} from '../data/portfolioData';
 
 interface TerminalDrawerProps {
   isOpen: boolean;
@@ -22,8 +28,9 @@ export const TerminalDrawer: React.FC<TerminalDrawerProps> = ({
   const [inputVal, setInputVal] = useState('');
   const [logs, setLogs] = useState<CommandLog[]>([
     {
-      command: 'system.boot',
-      output: `Kanishka Gupta Terminal CLI [Version 1.0.4]\nType "help" to view available terminal commands.`
+      command: 'manor.boot',
+      output:
+        'Kanishka Gupta · Digital Manor Ledger CLI\nType "help" to inspect available commands.'
     }
   ]);
 
@@ -32,7 +39,7 @@ export const TerminalDrawer: React.FC<TerminalDrawerProps> = ({
 
   useEffect(() => {
     if (isOpen) {
-      setTimeout(() => inputRef.current?.focus(), 100);
+      setTimeout(() => inputRef.current?.focus(), 120);
     }
   }, [isOpen]);
 
@@ -40,7 +47,13 @@ export const TerminalDrawer: React.FC<TerminalDrawerProps> = ({
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [logs]);
 
-  if (!isOpen) return null;
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && isOpen) onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isOpen, onClose]);
 
   const handleCommand = (cmd: string) => {
     const trimmed = cmd.trim().toLowerCase();
@@ -57,106 +70,131 @@ export const TerminalDrawer: React.FC<TerminalDrawerProps> = ({
     switch (trimmed) {
       case 'help':
         output = (
-          <div className="space-y-1 text-xs font-mono-code text-[#b9cacb]">
-            <div><span className="text-[#00f0ff] font-bold">whoami</span> - Display developer bio & summary</div>
-            <div><span className="text-[#00f0ff] font-bold">skills</span> - List technical arsenal & proficiencies</div>
-            <div><span className="text-[#00f0ff] font-bold">projects</span> - View featured projects</div>
-            <div><span className="text-[#00f0ff] font-bold">experience</span> - View open source & background</div>
-            <div><span className="text-[#00f0ff] font-bold">contact</span> - Find LinkedIn and GitHub</div>
-            <div><span className="text-[#00f0ff] font-bold">resume</span> - Open curriculum vitae</div>
-            <div><span className="text-[#00f0ff] font-bold">clear</span> - Clear terminal window</div>
+          <div className="space-y-1 text-xs font-mono-code text-[var(--manor-muted)]">
+            <div>
+              <span className="text-[var(--manor-brass-bright)] font-semibold">whoami</span> — Read resident bio & summary
+            </div>
+            <div>
+              <span className="text-[var(--manor-brass-bright)] font-semibold">skills</span> — List study instruments & proficiency
+            </div>
+            <div>
+              <span className="text-[var(--manor-brass-bright)] font-semibold">projects</span> — View gallery plates
+            </div>
+            <div>
+              <span className="text-[var(--manor-brass-bright)] font-semibold">experience</span> — View chronicle ledger
+            </div>
+            <div>
+              <span className="text-[var(--manor-brass-bright)] font-semibold">contact</span> — Go to the sealed dispatch letter
+            </div>
+            <div>
+              <span className="text-[var(--manor-brass-bright)] font-semibold">resume</span> — Open the dossier
+            </div>
+            <div>
+              <span className="text-[var(--manor-brass-bright)] font-semibold">clear</span> — Clear ledger output
+            </div>
           </div>
         );
         break;
-
       case 'whoami':
         output = `${USER_BIO.headline}\n${USER_BIO.bio}`;
         break;
-
       case 'skills':
-        output = SKILLS_DATA.map(s => `• ${s.name} [${s.category}] - ${s.level}`).join('\n');
+        output = SKILLS_DATA.map((s) => `◆ ${s.name} [${s.category}] — ${s.level}`).join('\n');
         break;
-
       case 'projects':
-        output = PROJECTS_DATA.map(p => `• ${p.title} (${p.category}) - Tags: ${p.tags.join(', ')}`).join('\n');
+        output = PROJECTS_DATA.map((p) => `◆ ${p.title} (${p.category}) — ${p.tags.join(', ')}`).join('\n');
         break;
-
       case 'experience':
-        output = EXPERIENCE_DATA.map(e => `• ${e.title} (${e.role}) @ ${e.company} [${e.duration}]`).join('\n');
+        output = EXPERIENCE_DATA.map((e) => `◆ ${e.title} (${e.role}) @ ${e.company} [${e.duration}]`).join('\n');
         break;
-
       case 'contact':
         onClose();
         onScrollToContact();
-        output = 'Opening LinkedIn and GitHub links...';
+        output = 'Turning toward the Dispatch Room...';
         break;
-
       case 'resume':
         onOpenResume();
-        output = `Opening curriculum vitae modal...`;
+        output = 'Opening the dossier...';
         break;
-
       default:
-        output = `Command not recognized: "${trimmed}". Type "help" for a list of available commands.`;
+        output = `Unknown entry: "${trimmed}". Type "help" for available commands.`;
     }
 
-    setLogs(prev => [...prev, { command: cmd, output }]);
+    setLogs((prev) => [...prev, { command: cmd, output }]);
     setInputVal('');
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#010f1f]/85 backdrop-blur-md animate-in fade-in duration-200">
-      <div className="glass-card card-laser-border rounded-xl max-w-2xl w-full h-[500px] flex flex-col shadow-2xl overflow-hidden">
-
-        {/* Terminal Title Bar */}
-        <div className="px-4 py-3 bg-[#051424] border-b border-[#3b494b]/40 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <span className="w-3 h-3 rounded-full bg-rose-500/80 inline-block" />
-            <span className="w-3 h-3 rounded-full bg-amber-500/80 inline-block" />
-            <span className="w-3 h-3 rounded-full bg-emerald-500/80 inline-block" />
-            <span className="font-mono-code text-xs text-[#b9cacb] ml-2">kanishka@terminal:~</span>
-          </div>
-          <button
-            onClick={onClose}
-            className="text-[#b9cacb] hover:text-[#00f0ff] p-1"
+    <AnimatePresence>
+      {isOpen && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.25 }}
+          onClick={onClose}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md"
+        >
+          <motion.div
+            initial={{ opacity: 0, scale: 0.94, y: 18 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.95, y: 12 }}
+            transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+            onClick={(e) => e.stopPropagation()}
+            className="manor-plate max-w-2xl w-full h-[490px] flex flex-col overflow-hidden"
           >
-            <span className="material-symbols-outlined text-lg">close</span>
-          </button>
-        </div>
-
-        {/* Terminal Output Area */}
-        <div className="p-4 overflow-y-auto flex-grow font-mono-code text-xs space-y-4 bg-[#000000]/90">
-          {logs.map((log, idx) => (
-            <div key={idx} className="space-y-1">
-              <div className="flex items-center gap-2 text-[#00f0ff]">
-                <span>kanishka@portfolio:~$</span>
-                <span className="text-[#d4e4fa] font-bold">{log.command}</span>
+            {/* Title Bar */}
+            <div className="px-5 py-3.5 bg-[var(--manor-bg)]/95 border-b border-[var(--manor-border)] flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <span className="w-2 h-2 rotate-45 bg-[var(--manor-brass-bright)]" />
+                <span className="font-engraved text-[10px] tracking-[0.26em] uppercase text-[var(--manor-brass-bright)]">
+                  Manor Ledger · Terminal
+                </span>
               </div>
-              <div className="text-[#b9cacb] whitespace-pre-wrap leading-relaxed pl-4 border-l-2 border-[#3131c0]/40">
-                {log.output}
-              </div>
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Close terminal"
+                className="text-[var(--manor-muted)] hover:text-[var(--manor-brass-bright)] p-1 cursor-pointer"
+              >
+                <span className="material-symbols-outlined text-lg">close</span>
+              </button>
             </div>
-          ))}
-          <div ref={bottomRef} />
-        </div>
 
-        {/* Terminal Input Bar */}
-        <div className="p-3 bg-[#0d1c2d] border-t border-[#3b494b]/40 flex items-center gap-2 font-mono-code text-xs">
-          <span className="text-[#00f0ff]">›</span>
-          <input
-            ref={inputRef}
-            type="text"
-            value={inputVal}
-            onChange={(e) => setInputVal(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') handleCommand(inputVal);
-            }}
-            placeholder="Type command (e.g. help, skills, projects, contact)..."
-            className="w-full bg-transparent text-[#d4e4fa] focus:outline-none placeholder-[#3b494b]"
-          />
-        </div>
+            {/* Output */}
+            <div className="p-5 overflow-y-auto flex-grow font-mono-code text-xs space-y-4 bg-[#070a10]/95">
+              {logs.map((log, idx) => (
+                <div key={idx} className="space-y-1.5">
+                  <div className="flex items-center gap-2 text-[var(--manor-brass-bright)]">
+                    <span>ledger$</span>
+                    <span className="text-[#f0e6d2] font-semibold">{log.command}</span>
+                  </div>
+                  <div className="text-[#b5ac9d] whitespace-pre-wrap leading-relaxed pl-4 border-l border-[var(--manor-brass)]/35">
+                    {log.output}
+                  </div>
+                </div>
+              ))}
+              <div ref={bottomRef} />
+            </div>
 
-      </div>
-    </div>
+            {/* Input */}
+            <div className="p-3.5 bg-[var(--manor-bg-elevated)] border-t border-[var(--manor-border)] flex items-center gap-2.5 font-mono-code text-xs">
+              <span className="text-[var(--manor-brass-bright)]">›</span>
+              <input
+                ref={inputRef}
+                type="text"
+                value={inputVal}
+                onChange={(e) => setInputVal(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') handleCommand(inputVal);
+                }}
+                placeholder="Type command (help, skills, projects, contact, resume)..."
+                className="w-full bg-transparent text-[var(--manor-ink)] focus:outline-none placeholder-[var(--manor-subtle)]"
+              />
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 };

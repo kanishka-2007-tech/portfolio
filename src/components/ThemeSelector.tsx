@@ -1,20 +1,19 @@
 import React, { useEffect, useState } from 'react';
 
-export type ThemeName = 'dark' | 'light' | 'cyberpunk' | 'gaming';
+export type ThemeName = 'moonlit' | 'candlelight' | 'parchment';
 
-const THEME_STORAGE_KEY = 'portfolio.theme';
+const THEME_STORAGE_KEY = 'portfolio.manor.theme';
 
-const THEMES: Array<{ id: ThemeName; label: string; icon: string }> = [
-  { id: 'dark', label: 'Dark', icon: 'dark_mode' },
-  { id: 'light', label: 'Light', icon: 'light_mode' },
-  { id: 'cyberpunk', label: 'Cyberpunk', icon: 'bolt' },
-  { id: 'gaming', label: 'Gaming', icon: 'sports_esports' }
+const THEMES: Array<{ id: ThemeName; label: string }> = [
+  { id: 'moonlit', label: 'Moonlit' },
+  { id: 'candlelight', label: 'Candlelight' },
+  { id: 'parchment', label: 'Parchment' }
 ];
 
 export const ThemeSelector: React.FC = () => {
   const [theme, setTheme] = useState<ThemeName>(() => {
-    const storedTheme = localStorage.getItem(THEME_STORAGE_KEY) as ThemeName | null;
-    return THEMES.some((item) => item.id === storedTheme) ? storedTheme! : 'dark';
+    const stored = localStorage.getItem(THEME_STORAGE_KEY) as ThemeName | null;
+    return THEMES.some((item) => item.id === stored) ? stored! : 'moonlit';
   });
 
   useEffect(() => {
@@ -22,17 +21,27 @@ export const ThemeSelector: React.FC = () => {
     localStorage.setItem(THEME_STORAGE_KEY, theme);
   }, [theme]);
 
+  const cycleTheme = () => {
+    const idx = THEMES.findIndex((t) => t.id === theme);
+    const next = THEMES[(idx + 1) % THEMES.length];
+    setTheme(next.id);
+  };
+
+  const iconName = theme === 'moonlit' ? 'bedtime' : theme === 'candlelight' ? 'local_fire_department' : 'wb_sunny';
+  const currentLabel = THEMES.find((t) => t.id === theme)?.label ?? 'Moonlit';
+
   return (
-    <label className="theme-selector theme-selector-circle relative flex items-center justify-center rounded-full" title={`Theme: ${THEMES.find((item) => item.id === theme)?.label}. Click to change`}>
-      <span className="material-symbols-outlined text-sm text-[#00f0ff]">palette</span>
-      <select
-        value={theme}
-        onChange={(event) => setTheme(event.target.value as ThemeName)}
-        aria-label="Choose visual theme"
-        className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-      >
-        {THEMES.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
-      </select>
-    </label>
+    <button
+      type="button"
+      onClick={cycleTheme}
+      title={`Atmosphere: ${currentLabel} (click to switch)`}
+      aria-label={`Atmosphere: ${currentLabel}. Click to cycle lighting mode.`}
+      className="h-9 px-2.5 border border-[var(--manor-border)] hover:border-[var(--manor-brass)] text-[var(--manor-brass-bright)] bg-transparent transition-colors flex items-center gap-1.5 cursor-pointer"
+    >
+      <span className="material-symbols-outlined text-[15px]">{iconName}</span>
+      <span className="hidden xl:inline font-engraved text-[9px] tracking-[0.2em] uppercase text-[var(--manor-muted)]">
+        {currentLabel}
+      </span>
+    </button>
   );
 };
