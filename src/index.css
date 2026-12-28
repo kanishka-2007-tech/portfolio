@@ -2,11 +2,11 @@
 
 :root,
 [data-theme='moonlit'] {
-  --city-accent: #7ee8ff;
-  --city-secondary: #b4c9ff;
-  --city-sky: #070b16;
+  --city-accent: #f0c975;
+  --city-secondary: #dce6ff;
+  --city-sky: #0b0e18;
 
-  --manor-bg: #070b16;
+  --manor-bg: #0b0e18;
   --manor-bg-elevated: rgba(10, 15, 28, 0.85);
   --manor-panel: rgba(9, 14, 26, 0.72);
   --manor-panel-hover: rgba(12, 19, 34, 0.84);
