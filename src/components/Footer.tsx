@@ -25,9 +25,9 @@ export const Footer: React.FC<FooterProps> = ({ onOpenResume }) => {
       <div className="max-w-[920px] mx-auto w-full flex-grow flex flex-col justify-center">
         <ChapterHeader
           numeral="06"
-          eyebrow="Dawn Observatory"
-          title="Leave Word Beyond the Skyline"
-          subtitle="You’ve reached the final twilight city. Break the crimson wax seal to open direct correspondence."
+          eyebrow="The Owlery Tower"
+          title="Dispatch by Owl Post"
+          subtitle="You’ve reached the golden dusk belfry. Break the crimson wax seal to send direct correspondence."
           align="center"
         />
 
@@ -75,7 +75,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenResume }) => {
                 </svg>
 
                 <div className="absolute top-6 left-7 font-engraved text-[9px] tracking-[0.26em] uppercase text-[#5c4527]/75">
-                  Sector Ω · Final Dispatch
+                  Owl Post · Final Dispatch
                 </div>
                 <div className="absolute bottom-6 left-0 right-0 text-center font-display italic text-lg text-[#3b2c1a]/85 group-hover:text-[#1f160d] transition-colors">
                   Click the wax seal to open correspondence
@@ -177,7 +177,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenResume }) => {
           </span>
           <span className="h-3 w-px bg-white/20" />
           <span className="font-display italic text-base text-white/65">
-            Built as a living 3D multi-city journey.
+            Walked through an enchanted Hogwarts corridor.
           </span>
         </div>
         <p className="font-mono-code text-[10px] tracking-[0.2em] uppercase text-white/50">

@@ -69,18 +69,18 @@ export const Header: React.FC<HeaderProps> = ({
               Kanishka Gupta
             </span>
             <span className="hidden sm:block font-mono-code text-[8px] tracking-[0.26em] uppercase text-white/55 mt-0.5">
-              3D City Portfolio
+              Hogwarts Corridor
             </span>
           </div>
         </a>
 
-        {/* Center: Live City Sector Indicator */}
+        {/* Center: Live Hogwarts Hall Indicator */}
         <button
           type="button"
           onClick={onOpenMap}
           className="hidden lg:flex items-center gap-2.5 px-4 py-1.5 backdrop-blur-md bg-[#080d1a]/55 border hover:border-[var(--city-accent)] transition-colors cursor-pointer group"
           style={{ borderColor: 'var(--manor-border)' }}
-          title="Open 3D City Transit Map"
+          title="Open Marauder's Castle Map"
         >
           <span
             className="w-1.5 h-1.5 rounded-full animate-pulse"
@@ -109,7 +109,7 @@ export const Header: React.FC<HeaderProps> = ({
             onClick={onOpenCertifications}
             className="h-9 px-3 font-mono-code text-[10px] tracking-[0.18em] uppercase text-white/75 hover:text-[var(--city-accent)] transition-colors cursor-pointer"
           >
-            Archive
+            Certifications
           </button>
 
           <button
@@ -136,7 +136,7 @@ export const Header: React.FC<HeaderProps> = ({
           <button
             type="button"
             onClick={onOpenMap}
-            aria-label="Open City Map"
+            aria-label="Open Castle Map"
             className="p-2 text-[var(--city-accent)]"
           >
             <span className="material-symbols-outlined text-xl">explore</span>
@@ -189,7 +189,7 @@ export const Header: React.FC<HeaderProps> = ({
                 }}
                 className="flex items-center justify-between py-2 text-left text-[var(--city-accent)] cursor-pointer"
               >
-                <span className="font-display text-xl italic">Certification Archive</span>
+                <span className="font-display text-xl italic">Certifications · Diagon Alley</span>
                 <span className="material-symbols-outlined text-base">arrow_outward</span>
               </button>
 

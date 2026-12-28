@@ -45,9 +45,9 @@ export const TechnicalArsenal: React.FC<TechnicalArsenalProps> = ({ onSelectSkil
     >
       <ChapterHeader
         numeral="02"
-        eyebrow="Forge District"
+        eyebrow="Potions & Charms Wing"
         title="Instruments & Technical Craft"
-        subtitle="Now entering the teal-lit Forge District — hover each glass module to inspect it in 3D space."
+        subtitle="Now passing through the emerald-lit Charms corridor — hover each glass plaque to inspect it in 3D space."
       />
 
       {/* Filter Tabs */}

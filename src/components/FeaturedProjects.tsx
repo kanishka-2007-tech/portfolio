@@ -195,9 +195,9 @@ export const FeaturedProjects: React.FC<FeaturedProjectsProps> = ({ onSelectProj
     >
       <ChapterHeader
         numeral="03"
-        eyebrow="Neo Gallery Quarter"
-        title="Selected Works & Slabs"
-        subtitle="Passing beneath the skybridges of the violet Neo Gallery, each glass project monolith rotates with your scroll."
+        eyebrow="The Grand Gallery"
+        title="Selected Works & Plates"
+        subtitle="Walking beneath the sapphire stained glass of the Grand Gallery, each framed project tilts along the corridor."
       />
 
       <div className="flex flex-wrap gap-x-6 gap-y-3 mb-12 border-b border-white/15 pb-3">

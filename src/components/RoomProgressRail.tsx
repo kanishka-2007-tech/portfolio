@@ -20,11 +20,11 @@ export const RoomProgressRail: React.FC<RoomProgressRailProps> = ({
 
   return (
     <aside
-      aria-label="City district navigation"
+      aria-label="Hogwarts corridor navigation"
       className="hidden xl:flex fixed right-6 top-1/2 -translate-y-1/2 z-40 flex-col items-center gap-4"
     >
       <span className="font-mono-code text-[9px] tracking-[0.28em] text-white/55 uppercase [writing-mode:vertical-rl] rotate-180">
-        3D Transit
+        Corridor
       </span>
 
       <div className="relative flex flex-col items-center justify-between h-60 py-1">

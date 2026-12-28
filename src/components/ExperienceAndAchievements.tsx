@@ -22,9 +22,9 @@ export const ExperienceAndAchievements: React.FC = () => {
     >
       <ChapterHeader
         numeral="04"
-        eyebrow="Chronicle Spire"
+        eyebrow="Chronicle Hall"
         title="Service, Open Source & Honors"
-        subtitle="Ascending the golden megaspire where every milestone lights up along a scroll-drawn central beacon."
+        subtitle="Passing down the torchlit hearth gallery where each milestone illuminates along the golden spine."
       />
 
       <div ref={timelineRef} className="relative">

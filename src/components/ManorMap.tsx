@@ -46,10 +46,10 @@ export const ManorMap: React.FC<ManorMapProps> = ({
             <div className="relative flex items-start justify-between gap-4 mb-5">
               <div>
                 <p className="font-mono-code text-[10px] tracking-[0.28em] uppercase text-[var(--city-accent)]">
-                  Spatial Transit Map · 6 Connected Cities
+                  The Marauder’s Floor Plan · 6 Enchanted Halls
                 </p>
                 <h2 className="font-display text-3xl sm:text-4xl font-semibold text-white">
-                  Jump to Any <span className="italic text-[var(--city-accent)]">District</span>
+                  Jump to Any <span className="italic text-[var(--city-accent)]">Hall</span>
                 </h2>
               </div>
               <button
@@ -68,7 +68,7 @@ export const ManorMap: React.FC<ManorMapProps> = ({
                 viewBox="0 0 655 445"
                 className="w-full h-auto max-h-[56vh]"
                 role="img"
-                aria-label="Interactive transit map of the 6 3D city districts"
+                aria-label="Interactive map of the 6 Hogwarts corridor halls"
               >
                 <defs>
                   <pattern id="cityMapGrid" width="32" height="32" patternUnits="userSpaceOnUse">
@@ -166,10 +166,10 @@ export const ManorMap: React.FC<ManorMapProps> = ({
             <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-xs text-white/65">
               <span className="flex items-center gap-2 font-mono-code text-[10px] tracking-[0.18em] uppercase">
                 <span className="w-2.5 h-2.5 rounded-full bg-[var(--city-accent)]" />
-                Current 3D Camera Position
+                Current Corridor Position
               </span>
               <span className="font-display italic text-base">
-                Click any district to fly there directly.
+                Click any hall to travel straight through the arches.
               </span>
             </div>
           </motion.div>

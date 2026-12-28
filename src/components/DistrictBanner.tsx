@@ -48,7 +48,7 @@ export const DistrictBanner: React.FC<DistrictBannerProps> = ({ activeSection })
             />
             <div className="flex flex-col leading-tight">
               <span className="font-mono-code text-[9px] tracking-[0.26em] uppercase text-[var(--city-accent)]">
-                Entering {district.code} · District {district.numeral}
+                Entering {district.code} · Corridor {district.numeral}
               </span>
               <span className="font-display text-xl font-semibold text-[#f5f1e8]">
                 {district.name}

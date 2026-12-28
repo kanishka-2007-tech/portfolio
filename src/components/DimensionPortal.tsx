@@ -189,7 +189,7 @@ export const DimensionPortal: React.FC<DimensionPortalProps> = ({
               className="font-mono-code text-[10.5px] tracking-[0.38em] uppercase mb-2"
               style={{ color: district.accentHex, textShadow: `0 0 18px ${district.accentHex}` }}
             >
-              Entering Dimension · {district.code}
+              Apparating to · {district.code}
             </p>
             <h2
               className="font-display text-5xl sm:text-7xl font-semibold text-white tracking-tight"
@@ -198,7 +198,7 @@ export const DimensionPortal: React.FC<DimensionPortalProps> = ({
               {district.name}
             </h2>
             <p className="font-mono-code text-[10px] tracking-[0.26em] uppercase text-white/75 mt-3">
-              {district.coordinates} · Z {district.z}m
+              {district.coordinates}
             </p>
           </motion.div>
         </motion.div>

@@ -5,9 +5,14 @@ import { USER_BIO } from '../data/portfolioData';
 interface HeroProps {
   onOpenResume: () => void;
   onEnterDimension?: (districtId: string) => void;
+  onEnterDiagonAlley?: () => void;
 }
 
-export const Hero: React.FC<HeroProps> = ({ onOpenResume, onEnterDimension }) => {
+export const Hero: React.FC<HeroProps> = ({
+  onOpenResume,
+  onEnterDimension,
+  onEnterDiagonAlley
+}) => {
   const [photoAvailable, setPhotoAvailable] = useState(true);
   const heroRef = useRef<HTMLElement | null>(null);
 
@@ -101,7 +106,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenResume, onEnterDimension }) =>
             style={{ backgroundColor: 'var(--city-accent)' }}
           />
           <span className="font-mono-code text-[10px] tracking-[0.26em] uppercase text-[var(--city-accent)]">
-            Sector α · Skyline Gate · BTech CSE
+            Hall I · The Great Entrance · BTech CSE
           </span>
         </motion.div>
 
@@ -142,7 +147,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenResume, onEnterDimension }) =>
             onClick={() => scrollToSection('technical-arsenal')}
             className="btn-brass px-7 py-3.5 font-engraved text-[11px] flex items-center gap-2.5 cursor-pointer"
           >
-            <span>Enter Next City</span>
+            <span>Walk the Corridor</span>
             <span className="material-symbols-outlined text-[16px]">arrow_downward</span>
           </button>
 
@@ -151,8 +156,19 @@ export const Hero: React.FC<HeroProps> = ({ onOpenResume, onEnterDimension }) =>
             onClick={() => scrollToSection('work')}
             className="btn-etch px-6 py-3.5 font-engraved text-[11px] cursor-pointer"
           >
-            Neo Gallery
+            Grand Gallery
           </button>
+
+          {onEnterDiagonAlley && (
+            <button
+              type="button"
+              onClick={onEnterDiagonAlley}
+              className="btn-etch px-6 py-3.5 font-engraved text-[11px] flex items-center gap-2 cursor-pointer border-[var(--city-accent)]/60 text-[var(--city-accent)]"
+            >
+              <span className="material-symbols-outlined text-[15px]">auto_awesome</span>
+              <span>Enter Diagon Alley</span>
+            </button>
+          )}
 
           <button
             type="button"
@@ -170,7 +186,7 @@ export const Hero: React.FC<HeroProps> = ({ onOpenResume, onEnterDimension }) =>
           transition={{ delay: 1.0, duration: 0.8 }}
           className="mt-7 font-mono-code text-[9.5px] tracking-[0.22em] uppercase text-white/50"
         >
-          Move cursor to look around · Click empty sky to pulse · Scroll to fly between 6 cities
+          Move cursor to look around · Click to cast a pulse · Scroll through all 6 Hogwarts halls
         </motion.p>
       </motion.div>
 

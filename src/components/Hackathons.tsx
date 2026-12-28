@@ -12,9 +12,9 @@ export const Hackathons: React.FC = () => {
     >
       <ChapterHeader
         numeral="05"
-        eyebrow="Arena Citadel"
+        eyebrow="The Duelling Arena"
         title="Competitions & Hackathons"
-        subtitle="Twin obelisks frame the Arena Citadel — rapid prototypes and inter-university gauntlets forged under pressure."
+        subtitle="Arcane vaulted arches frame the Duelling Arena — rapid prototypes and inter-university challenges forged under pressure."
         align="center"
       />
 

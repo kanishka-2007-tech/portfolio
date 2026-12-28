@@ -58,13 +58,14 @@ export default function App() {
   const openCertificationsPage = () => {
     window.history.pushState({}, '', '/certifications');
     setIsCertificationsPage(true);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: 'auto' });
   };
 
   const closeCertificationsPage = () => {
     window.history.pushState({}, '', '/');
+    setShowIntroLetter(false);
     setIsCertificationsPage(false);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: 'auto' });
   };
 
   const scrollToContact = () => enterDimension('contact');
@@ -83,11 +84,8 @@ export default function App() {
   if (isCertificationsPage) {
     return (
       <MotionConfig reducedMotion="user">
-        <CityWorld3D />
         <WandCursor />
-        <div className="relative z-10">
-          <CertificationsPage onBack={closeCertificationsPage} />
-        </div>
+        <CertificationsPage onBack={closeCertificationsPage} />
       </MotionConfig>
     );
   }
@@ -95,7 +93,7 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <div className="min-h-screen flex flex-col relative overflow-x-clip">
-        {/* Live 3D Multi-City WebGL World driven by scroll + pointer */}
+        {/* Live 3D Hogwarts Corridor WebGL World driven by scroll + pointer */}
         <CityWorld3D onActiveDistrictChange={handleDistrictChange} />
 
         {/* Glowing Lighting Wand Cursor */}
@@ -129,7 +127,7 @@ export default function App() {
           onComplete={handleWarpComplete}
         />
 
-        {/* Spatial Chapter Walkthrough */}
+        {/* Spatial Hogwarts Corridor Walkthrough */}
         <motion.main
           animate={
             warpDistrictId
@@ -139,34 +137,35 @@ export default function App() {
           transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
           className="relative z-10 flex-grow w-full origin-center"
         >
-          {/* 01 · Skyline Gate */}
+          {/* 01 · The Great Entrance */}
           <Hero
             onOpenResume={() => setResumeOpen(true)}
             onEnterDimension={enterDimension}
+            onEnterDiagonAlley={openCertificationsPage}
           />
 
-          {/* 02 · Forge District */}
+          {/* 02 · Potions & Charms Wing */}
           <TechnicalArsenal />
 
-          {/* 03 · Neo Gallery Quarter */}
+          {/* 03 · The Grand Gallery */}
           <FeaturedProjects
             onSelectProject={(project) => setSelectedProject(project)}
             onViewAllProjects={() => enterDimension('work')}
           />
 
-          {/* 04 · Chronicle Spire */}
+          {/* 04 · Chronicle Hall */}
           <ExperienceAndAchievements />
 
-          {/* 05 · Arena Citadel */}
+          {/* 05 · The Duelling Arena */}
           <Hackathons />
         </motion.main>
 
-        {/* 06 · Dawn Observatory */}
+        {/* 06 · The Owlery Tower */}
         <div className="relative z-10">
           <Footer onOpenResume={() => setResumeOpen(true)} />
         </div>
 
-        {/* Interactive City Transit Map */}
+        {/* Interactive Marauder's Floor Plan */}
         <ManorMap
           isOpen={mapOpen}
           activeSection={activeSection}
