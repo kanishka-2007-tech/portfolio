@@ -74,7 +74,7 @@ const GalleryPlate: React.FC<GalleryPlateProps> = ({ project, index, onSelect })
               src={project.image}
               alt={project.title}
               loading="lazy"
-              className="w-full h-full object-cover opacity-90 group-hover:opacity-100 transition-opacity duration-500"
+              className="w-full h-full object-cover object-left-top opacity-92 group-hover:opacity-100 transition-opacity duration-500"
             />
           )}
         </motion.div>
