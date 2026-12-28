@@ -4,9 +4,10 @@ import { USER_BIO } from '../data/portfolioData';
 
 interface HeroProps {
   onOpenResume: () => void;
+  onEnterDimension?: (districtId: string) => void;
 }
 
-export const Hero: React.FC<HeroProps> = ({ onOpenResume }) => {
+export const Hero: React.FC<HeroProps> = ({ onOpenResume, onEnterDimension }) => {
   const [photoAvailable, setPhotoAvailable] = useState(true);
   const heroRef = useRef<HTMLElement | null>(null);
 
@@ -22,7 +23,11 @@ export const Hero: React.FC<HeroProps> = ({ onOpenResume }) => {
   const cueOpacity = useTransform(scrollYProgress, [0, 0.22], [1, 0]);
 
   const scrollToSection = (id: string) => {
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+    if (onEnterDimension) {
+      onEnterDimension(id);
+    } else {
+      document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+    }
   };
 
   return (

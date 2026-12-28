@@ -1,7 +1,9 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { MotionConfig } from 'motion/react';
+import { MotionConfig, motion } from 'motion/react';
 import { CityWorld3D } from './components/CityWorld3D';
 import { WandCursor } from './components/WandCursor';
+import { WizardIntroGate } from './components/WizardIntroGate';
+import { DimensionPortal } from './components/DimensionPortal';
 import { DistrictBanner } from './components/DistrictBanner';
 import { RoomProgressRail } from './components/RoomProgressRail';
 import { ManorMap } from './components/ManorMap';
@@ -14,7 +16,6 @@ import { Hackathons } from './components/Hackathons';
 import { FeaturedProjects } from './components/FeaturedProjects';
 import { ProjectModal } from './components/ProjectModal';
 import { ResumeModal } from './components/ResumeModal';
-import { TerminalDrawer } from './components/TerminalDrawer';
 import { Footer } from './components/Footer';
 import { Project } from './types';
 
@@ -24,13 +25,35 @@ export default function App() {
   );
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [resumeOpen, setResumeOpen] = useState<boolean>(false);
-  const [terminalOpen, setTerminalOpen] = useState<boolean>(false);
   const [mapOpen, setMapOpen] = useState<boolean>(false);
   const [activeSection, setActiveSection] = useState<string>('gate');
+  const [warpDistrictId, setWarpDistrictId] = useState<string | null>(null);
+  const [showIntroLetter, setShowIntroLetter] = useState<boolean>(
+    () => window.location.pathname !== '/certifications'
+  );
 
-  const scrollToRoom = (roomId: string) => {
-    document.getElementById(roomId)?.scrollIntoView({ behavior: 'smooth' });
-  };
+  const enterDimension = useCallback((roomId: string) => {
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) {
+      document.getElementById(roomId)?.scrollIntoView({ behavior: 'auto' });
+      return;
+    }
+    setWarpDistrictId(roomId);
+    window.dispatchEvent(new CustomEvent('dimension-warp', { detail: { roomId } }));
+  }, []);
+
+  const handleWarpMidpoint = useCallback((roomId: string) => {
+    const el = document.getElementById(roomId);
+    if (el) {
+      el.scrollIntoView({ behavior: 'auto', block: 'start' });
+    }
+    setActiveSection(roomId);
+    window.dispatchEvent(new CustomEvent('dimension-warp', { detail: { roomId } }));
+  }, []);
+
+  const handleWarpComplete = useCallback(() => {
+    setWarpDistrictId(null);
+  }, []);
 
   const openCertificationsPage = () => {
     window.history.pushState({}, '', '/certifications');
@@ -44,7 +67,7 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const scrollToContact = () => scrollToRoom('contact');
+  const scrollToContact = () => enterDimension('contact');
 
   const handleDistrictChange = useCallback((districtId: string) => {
     setActiveSection(districtId);
@@ -55,17 +78,6 @@ export default function App() {
       setIsCertificationsPage(window.location.pathname === '/certifications');
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
-  }, []);
-
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-        e.preventDefault();
-        setTerminalOpen((prev) => !prev);
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
   if (isCertificationsPage) {
@@ -89,26 +101,49 @@ export default function App() {
         {/* Glowing Lighting Wand Cursor */}
         <WandCursor />
 
+        {/* Vintage Hogwarts-style Sealed Letter Entrance */}
+        {showIntroLetter && (
+          <WizardIntroGate onEnter={() => setShowIntroLetter(false)} />
+        )}
+
         {/* Fixed Frosted Header */}
         <Header
           onOpenResume={() => setResumeOpen(true)}
           onScrollToContact={scrollToContact}
           onOpenCertifications={openCertificationsPage}
-          onOpenTerminal={() => setTerminalOpen(true)}
           onOpenMap={() => setMapOpen(true)}
+          onSelectRoom={enterDimension}
           activeSection={activeSection}
         />
 
         {/* Right-edge 3D Transit Rail */}
-        <RoomProgressRail activeSection={activeSection} onSelectRoom={scrollToRoom} />
+        <RoomProgressRail activeSection={activeSection} onSelectRoom={enterDimension} />
 
         {/* District Border Transition Toast */}
         <DistrictBanner activeSection={activeSection} />
 
+        {/* 3D Dimensional Portal Warp Overlay */}
+        <DimensionPortal
+          targetDistrictId={warpDistrictId}
+          onMidpoint={handleWarpMidpoint}
+          onComplete={handleWarpComplete}
+        />
+
         {/* Spatial Chapter Walkthrough */}
-        <main className="relative z-10 flex-grow w-full">
+        <motion.main
+          animate={
+            warpDistrictId
+              ? { scale: 0.92, opacity: 0.25, filter: 'blur(6px)' }
+              : { scale: 1, opacity: 1, filter: 'blur(0px)' }
+          }
+          transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
+          className="relative z-10 flex-grow w-full origin-center"
+        >
           {/* 01 · Skyline Gate */}
-          <Hero onOpenResume={() => setResumeOpen(true)} />
+          <Hero
+            onOpenResume={() => setResumeOpen(true)}
+            onEnterDimension={enterDimension}
+          />
 
           {/* 02 · Forge District */}
           <TechnicalArsenal />
@@ -116,7 +151,7 @@ export default function App() {
           {/* 03 · Neo Gallery Quarter */}
           <FeaturedProjects
             onSelectProject={(project) => setSelectedProject(project)}
-            onViewAllProjects={() => scrollToRoom('work')}
+            onViewAllProjects={() => enterDimension('work')}
           />
 
           {/* 04 · Chronicle Spire */}
@@ -124,7 +159,7 @@ export default function App() {
 
           {/* 05 · Arena Citadel */}
           <Hackathons />
-        </main>
+        </motion.main>
 
         {/* 06 · Dawn Observatory */}
         <div className="relative z-10">
@@ -136,24 +171,12 @@ export default function App() {
           isOpen={mapOpen}
           activeSection={activeSection}
           onClose={() => setMapOpen(false)}
-          onSelectRoom={scrollToRoom}
+          onSelectRoom={enterDimension}
         />
 
         {/* Modals */}
         <ProjectModal project={selectedProject} onClose={() => setSelectedProject(null)} />
         <ResumeModal isOpen={resumeOpen} onClose={() => setResumeOpen(false)} />
-        <TerminalDrawer
-          isOpen={terminalOpen}
-          onClose={() => setTerminalOpen(false)}
-          onOpenResume={() => {
-            setTerminalOpen(false);
-            setResumeOpen(true);
-          }}
-          onScrollToContact={() => {
-            setTerminalOpen(false);
-            scrollToContact();
-          }}
-        />
       </div>
     </MotionConfig>
   );

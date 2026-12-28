@@ -53,9 +53,10 @@ export const CityWorld3D: React.FC<CityWorld3DProps> = ({ onActiveDistrictChange
     let renderer: THREE.WebGLRenderer;
     try {
       renderer = new THREE.WebGLRenderer({
-        antialias: true,
+        antialias: window.devicePixelRatio <= 1.25,
         powerPreference: 'high-performance',
-        alpha: false
+        alpha: false,
+        stencil: false
       });
     } catch {
       setFallback(true);
@@ -64,7 +65,7 @@ export const CityWorld3D: React.FC<CityWorld3DProps> = ({ onActiveDistrictChange
 
     const width = window.innerWidth;
     const height = window.innerHeight;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.25));
     renderer.setSize(width, height);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.15;
@@ -73,9 +74,9 @@ export const CityWorld3D: React.FC<CityWorld3DProps> = ({ onActiveDistrictChange
     const scene = new THREE.Scene();
     const initialSky = new THREE.Color(CITY_DISTRICTS[0].skyHex);
     scene.background = initialSky.clone();
-    scene.fog = new THREE.FogExp2(initialSky.getHex(), 0.0115);
+    scene.fog = new THREE.FogExp2(initialSky.getHex(), 0.012);
 
-    const camera = new THREE.PerspectiveCamera(56, width / height, 0.5, 420);
+    const camera = new THREE.PerspectiveCamera(56, width / height, 0.8, 340);
     camera.position.set(0, 14, 42);
 
     // Smooth camera flight spline passing through all 6 cities
@@ -171,8 +172,9 @@ export const CityWorld3D: React.FC<CityWorld3DProps> = ({ onActiveDistrictChange
 
     const sharedBoxGeo = new THREE.BoxGeometry(1, 1, 1);
     disposables.push(sharedBoxGeo);
+    const dummy = new THREE.Object3D();
 
-    // Build all 6 unique City Districts
+    // Build all 6 unique City Districts using InstancedMesh for silky 60fps scrolling
     CITY_DISTRICTS.forEach((district, dIdx) => {
       const group = new THREE.Group();
       group.position.set(0, 0, district.z);
@@ -191,18 +193,21 @@ export const CityWorld3D: React.FC<CityWorld3DProps> = ({ onActiveDistrictChange
         emissive: accentColor,
         emissiveMap: winTex,
         emissiveIntensity: 0.65,
-        metalness: 0.62,
-        roughness: 0.35
+        metalness: 0.55,
+        roughness: 0.38
       });
       const edgeMat = new THREE.MeshBasicMaterial({
         color: accentColor,
         transparent: true,
-        opacity: 0.55
+        opacity: 0.58
       });
       disposables.push(bldgMat, edgeMat);
 
-      // Flanking city skyscrapers with clear central flight corridor
-      const buildingCount = 30;
+      // Batch all flanking skyscrapers into 1 InstancedMesh draw call per city
+      const buildingCount = 28;
+      const bldgInst = new THREE.InstancedMesh(sharedBoxGeo, bldgMat, buildingCount);
+      const capTransforms: Array<{ x: number; y: number; z: number; sx: number; sz: number }> = [];
+
       for (let i = 0; i < buildingCount; i++) {
         const side = i % 2 === 0 ? -1 : 1;
         const spreadX = 16 + Math.random() * 54;
@@ -211,21 +216,31 @@ export const CityWorld3D: React.FC<CityWorld3DProps> = ({ onActiveDistrictChange
         const w = 4.5 + Math.random() * 8.5;
         const d = 4.5 + Math.random() * 8.5;
 
-        const mesh = new THREE.Mesh(sharedBoxGeo, bldgMat);
-        mesh.scale.set(w, h, d);
-        mesh.position.set(side * spreadX, h / 2, zOffset);
-        group.add(mesh);
+        dummy.position.set(side * spreadX, h / 2, zOffset);
+        dummy.rotation.set(0, 0, 0);
+        dummy.scale.set(w, h, d);
+        dummy.updateMatrix();
+        bldgInst.setMatrixAt(i, dummy.matrix);
 
-        // Glowing rooftop crown line on select taller towers
         if (h > 28 && Math.random() > 0.35) {
-          const cap = new THREE.Mesh(
-            new THREE.BoxGeometry(w + 0.15, 0.32, d + 0.15),
-            edgeMat
-          );
-          cap.position.set(side * spreadX, h + 0.16, zOffset);
-          group.add(cap);
-          disposables.push(cap.geometry);
+          capTransforms.push({ x: side * spreadX, y: h + 0.16, z: zOffset, sx: w + 0.15, sz: d + 0.15 });
         }
+      }
+      bldgInst.instanceMatrix.needsUpdate = true;
+      group.add(bldgInst);
+
+      // Batch glowing rooftop crowns into 1 InstancedMesh draw call per city
+      if (capTransforms.length > 0) {
+        const capInst = new THREE.InstancedMesh(sharedBoxGeo, edgeMat, capTransforms.length);
+        capTransforms.forEach((c, idx) => {
+          dummy.position.set(c.x, c.y, c.z);
+          dummy.rotation.set(0, 0, 0);
+          dummy.scale.set(c.sx, 0.32, c.sz);
+          dummy.updateMatrix();
+          capInst.setMatrixAt(idx, dummy.matrix);
+        });
+        capInst.instanceMatrix.needsUpdate = true;
+        group.add(capInst);
       }
 
       // Unique centerpiece 3D sculpture per district
@@ -384,7 +399,7 @@ export const CityWorld3D: React.FC<CityWorld3DProps> = ({ onActiveDistrictChange
     });
 
     // Global atmospheric particle field (stars + floating data motes)
-    const particleCount = 950;
+    const particleCount = 520;
     const positions = new Float32Array(particleCount * 3);
     for (let i = 0; i < particleCount; i++) {
       positions[i * 3] = (Math.random() - 0.5) * 180;
@@ -395,7 +410,7 @@ export const CityWorld3D: React.FC<CityWorld3DProps> = ({ onActiveDistrictChange
     particleGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
     const particleMat = new THREE.PointsMaterial({
       color: '#e8f1ff',
-      size: 0.52,
+      size: 0.62,
       transparent: true,
       opacity: 0.72,
       blending: THREE.AdditiveBlending,
@@ -406,7 +421,7 @@ export const CityWorld3D: React.FC<CityWorld3DProps> = ({ onActiveDistrictChange
     disposables.push(particleGeo, particleMat);
 
     // Moving light traffic streaks along central boulevard
-    const trafficCount = 34;
+    const trafficCount = 22;
     const trafficGeo = new THREE.BoxGeometry(0.18, 0.14, 7.5);
     const trafficMeshes: Array<{ mesh: THREE.Mesh; speed: number; dir: number }> = [];
     for (let i = 0; i < trafficCount; i++) {
@@ -431,18 +446,31 @@ export const CityWorld3D: React.FC<CityWorld3DProps> = ({ onActiveDistrictChange
     const pointerTarget = { x: 0, y: 0 };
     const pointerCurrent = { x: 0, y: 0 };
     let warpBoost = 0;
+    let dimensionWarp = 0;
     let lastDistrictIdx = -1;
 
     const tempSky = new THREE.Color();
     const tempAccent = new THREE.Color();
+    const whiteColor = new THREE.Color('#ffffff');
     const currentSky = new THREE.Color(CITY_DISTRICTS[0].skyHex);
     const currentAccent = new THREE.Color(CITY_DISTRICTS[0].accentHex);
 
+    // Cache maxScroll so scroll events never force synchronous layout thrashing
+    let maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const recomputeMaxScroll = () => {
+      maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    };
+
     const updateScrollTarget = () => {
-      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
       scrollTarget = THREE.MathUtils.clamp(window.scrollY / maxScroll, 0, 1);
     };
     updateScrollTarget();
+
+    const resizeObserver = new ResizeObserver(() => {
+      recomputeMaxScroll();
+      updateScrollTarget();
+    });
+    resizeObserver.observe(document.documentElement);
 
     const onPointerMove = (e: PointerEvent) => {
       pointerTarget.x = (e.clientX / window.innerWidth) * 2 - 1;
@@ -455,17 +483,27 @@ export const CityWorld3D: React.FC<CityWorld3DProps> = ({ onActiveDistrictChange
       warpBoost = 1;
     };
 
+    const onDimensionWarp = () => {
+      dimensionWarp = 1;
+      warpBoost = 1;
+      recomputeMaxScroll();
+      updateScrollTarget();
+    };
+
     const onResize = () => {
       const w = window.innerWidth;
       const h = window.innerHeight;
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
+      recomputeMaxScroll();
+      updateScrollTarget();
     };
 
     window.addEventListener('scroll', updateScrollTarget, { passive: true });
     window.addEventListener('pointermove', onPointerMove, { passive: true });
     window.addEventListener('pointerdown', onPointerDown, { passive: true });
+    window.addEventListener('dimension-warp', onDimensionWarp);
     window.addEventListener('resize', onResize);
 
     // Precompute district colors
@@ -480,15 +518,20 @@ export const CityWorld3D: React.FC<CityWorld3DProps> = ({ onActiveDistrictChange
       const dt = Math.min(clock.getDelta(), 0.05);
       const elapsed = clock.elapsedTime;
 
-      // Smooth damped interpolation
-      scrollCurrent += (scrollTarget - scrollCurrent) * Math.min(1, dt * 4.5);
+      // Smooth damped interpolation (snaps rapidly during a dimensional warp jump)
+      const scrollLerp = dimensionWarp > 0.15 ? 9.5 : 4.5;
+      scrollCurrent += (scrollTarget - scrollCurrent) * Math.min(1, dt * scrollLerp);
       pointerCurrent.x += (pointerTarget.x - pointerCurrent.x) * Math.min(1, dt * 4.0);
       pointerCurrent.y += (pointerTarget.y - pointerCurrent.y) * Math.min(1, dt * 4.0);
       warpBoost *= Math.pow(0.08, dt);
+      dimensionWarp *= Math.pow(0.045, dt);
 
       // Move camera along 3D city spline + interactive mouse look offsets
       const camPos = cameraPath.getPointAt(scrollCurrent);
       const lookPos = lookAtPath.getPointAt(scrollCurrent);
+
+      // Subtle barrel roll tilt during dimensional portal jump
+      const warpRoll = Math.sin(elapsed * 8) * dimensionWarp * 0.045;
 
       camera.position.set(
         camPos.x + pointerCurrent.x * 4.2,
@@ -500,11 +543,14 @@ export const CityWorld3D: React.FC<CityWorld3DProps> = ({ onActiveDistrictChange
         lookPos.y - pointerCurrent.y * 3.0,
         lookPos.z
       );
+      if (Math.abs(warpRoll) > 0.0005) {
+        camera.rotation.z += warpRoll;
+      }
 
-      // Subtle dynamic FOV rush on click pulse
-      const targetFov = 56 + warpBoost * 7.5;
+      // Dramatic dynamic FOV rush on dimensional jump & click pulse
+      const targetFov = 56 + warpBoost * 7.5 + dimensionWarp * 24;
       if (Math.abs(camera.fov - targetFov) > 0.05) {
-        camera.fov += (targetFov - camera.fov) * 0.14;
+        camera.fov += (targetFov - camera.fov) * 0.16;
         camera.updateProjectionMatrix();
       }
 
@@ -525,9 +571,9 @@ export const CityWorld3D: React.FC<CityWorld3DProps> = ({ onActiveDistrictChange
 
       accentLight.color.copy(currentAccent);
       accentLight.position.set(camera.position.x, camera.position.y + 8, camera.position.z - 22);
-      accentLight.intensity = 2.6 + warpBoost * 2.4;
+      accentLight.intensity = 2.6 + warpBoost * 2.4 + dimensionWarp * 3.8;
 
-      particleMat.color.copy(currentAccent).lerp(new THREE.Color('#ffffff'), 0.45);
+      particleMat.color.copy(currentAccent).lerp(whiteColor, 0.45);
 
       // Notify app & sync CSS variables when crossing into a new city
       const nearestIdx = Math.round(scaled);
@@ -559,7 +605,7 @@ export const CityWorld3D: React.FC<CityWorld3DProps> = ({ onActiveDistrictChange
 
       // Flowing traffic light streaks
       for (const t of trafficMeshes) {
-        t.mesh.position.z += t.dir * t.speed * dt * (1 + warpBoost * 1.8);
+        t.mesh.position.z += t.dir * t.speed * dt * (1 + warpBoost * 1.8 + dimensionWarp * 4.2);
         if (t.dir === -1 && t.mesh.position.z < -560) t.mesh.position.z = 55;
         if (t.dir === 1 && t.mesh.position.z > 55) t.mesh.position.z = -560;
       }
@@ -571,9 +617,11 @@ export const CityWorld3D: React.FC<CityWorld3DProps> = ({ onActiveDistrictChange
 
     return () => {
       cancelAnimationFrame(animFrame);
+      resizeObserver.disconnect();
       window.removeEventListener('scroll', updateScrollTarget);
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('dimension-warp', onDimensionWarp);
       window.removeEventListener('resize', onResize);
       disposables.forEach((d) => d.dispose());
       renderer.dispose();
@@ -597,7 +645,11 @@ export const CityWorld3D: React.FC<CityWorld3DProps> = ({ onActiveDistrictChange
   }
 
   return (
-    <div className="fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
+    <div
+      className="fixed inset-0 z-0 overflow-hidden"
+      style={{ contain: 'strict', transform: 'translateZ(0)' }}
+      aria-hidden="true"
+    >
       <div ref={containerRef} className="w-full h-full" />
       {/* Soft vignette to keep frosted glass UI razor legible */}
       <div
@@ -607,7 +659,6 @@ export const CityWorld3D: React.FC<CityWorld3DProps> = ({ onActiveDistrictChange
             'radial-gradient(ellipse at 50% 45%, rgba(5, 8, 16, 0.08) 0%, rgba(5, 8, 16, 0.56) 100%)'
         }}
       />
-      <div className="manor-grain pointer-events-none absolute inset-0" />
     </div>
   );
 };

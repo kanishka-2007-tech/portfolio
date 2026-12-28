@@ -7,8 +7,8 @@ interface HeaderProps {
   onOpenResume: () => void;
   onScrollToContact: () => void;
   onOpenCertifications: () => void;
-  onOpenTerminal: () => void;
   onOpenMap: () => void;
+  onSelectRoom?: (roomId: string) => void;
   activeSection: string;
 }
 
@@ -16,8 +16,8 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenResume,
   onScrollToContact,
   onOpenCertifications,
-  onOpenTerminal,
   onOpenMap,
+  onSelectRoom,
   activeSection
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -33,14 +33,18 @@ export const Header: React.FC<HeaderProps> = ({
 
   const scrollToSection = (id: string) => {
     setMobileMenuOpen(false);
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+    if (onSelectRoom) {
+      onSelectRoom(id);
+    } else {
+      document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+    }
   };
 
   return (
     <header
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
         scrolled
-          ? 'bg-[#070a14]/72 backdrop-blur-xl border-b border-white/10 shadow-[0_14px_36px_-22px_rgba(0,0,0,0.85)]'
+          ? 'bg-[#070a14]/82 backdrop-blur-md border-b border-white/10 shadow-[0_14px_36px_-22px_rgba(0,0,0,0.85)]'
           : 'bg-gradient-to-b from-[#060912]/70 to-transparent border-b border-transparent'
       }`}
     >
@@ -50,7 +54,7 @@ export const Header: React.FC<HeaderProps> = ({
           href="#gate"
           onClick={(e) => {
             e.preventDefault();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            scrollToSection('gate');
           }}
           className="flex items-center gap-3 group"
         >
@@ -117,16 +121,6 @@ export const Header: React.FC<HeaderProps> = ({
           </button>
 
           <ThemeSelector />
-
-          <button
-            type="button"
-            onClick={onOpenTerminal}
-            title="Open Terminal CLI (Cmd+K)"
-            className="h-9 px-2.5 border border-white/15 hover:border-[var(--city-accent)] text-white/75 hover:text-[var(--city-accent)] transition-colors flex items-center gap-1.5 font-mono-code text-[10px] cursor-pointer"
-          >
-            <span className="material-symbols-outlined text-[14px]">terminal</span>
-            <span className="hidden xl:inline">⌘K</span>
-          </button>
 
           <button
             type="button"
@@ -201,17 +195,6 @@ export const Header: React.FC<HeaderProps> = ({
 
               <div className="pt-3 flex items-center gap-3">
                 <ThemeSelector />
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMobileMenuOpen(false);
-                    onOpenTerminal();
-                  }}
-                  className="btn-etch flex-1 h-10 font-engraved text-[10px] flex items-center justify-center gap-2"
-                >
-                  <span className="material-symbols-outlined text-sm">terminal</span>
-                  CLI
-                </button>
                 <button
                   type="button"
                   onClick={() => {

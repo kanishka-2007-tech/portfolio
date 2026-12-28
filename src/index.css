@@ -8,8 +8,8 @@
 
   --manor-bg: #070b16;
   --manor-bg-elevated: rgba(10, 15, 28, 0.85);
-  --manor-panel: rgba(9, 14, 26, 0.56);
-  --manor-panel-hover: rgba(12, 19, 34, 0.72);
+  --manor-panel: rgba(9, 14, 26, 0.72);
+  --manor-panel-hover: rgba(12, 19, 34, 0.84);
   --manor-ink: #f4f1ea;
   --manor-muted: #b6bac7;
   --manor-subtle: #788095;
@@ -47,7 +47,6 @@
 
 @layer base {
   html {
-    scroll-behavior: smooth;
     background-color: var(--city-sky);
   }
 
@@ -70,29 +69,36 @@
   .font-mono-code {
     font-family: 'JetBrains Mono', monospace;
   }
+
+  .font-wizard {
+    font-family: 'IM Fell English', 'Cormorant Garamond', Georgia, serif;
+  }
+
+  .font-crest {
+    font-family: 'Cinzel Decorative', 'Cinzel', Georgia, serif;
+  }
 }
 
-/* Tactile subtle film grain over WebGL */
+/* Tactile subtle film grain (lightweight static alpha, no costly full-screen blend pass) */
 .manor-grain {
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
-  opacity: 0.035;
-  mix-blend-mode: overlay;
+  opacity: 0.03;
 }
 
-/* Floating frosted glass spatial plate synced to active 3D city accent */
+/* Floating translucent glass spatial plate synced to active 3D city accent */
 .manor-plate {
   position: relative;
   background: var(--manor-panel);
-  backdrop-filter: blur(20px) saturate(135%);
-  -webkit-backdrop-filter: blur(20px) saturate(135%);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
   border: 1px solid var(--manor-border);
   box-shadow:
-    0 24px 64px -26px rgba(0, 0, 0, 0.8),
+    0 20px 48px -26px rgba(0, 0, 0, 0.78),
     inset 0 1px 0 rgba(255, 255, 255, 0.08);
   transition:
-    border-color 0.5s cubic-bezier(0.16, 1, 0.3, 1),
-    background-color 0.4s cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    border-color 0.4s ease,
+    background-color 0.35s ease,
+    box-shadow 0.4s ease;
 }
 
 .manor-plate::before,
@@ -155,8 +161,9 @@
 
 /* Ghost frosted hairline button */
 .btn-etch {
-  background: rgba(10, 15, 26, 0.45);
-  backdrop-filter: blur(12px);
+  background: rgba(10, 15, 26, 0.55);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
   border: 1px solid var(--manor-border-strong);
   color: var(--manor-ink);
   letter-spacing: 0.14em;

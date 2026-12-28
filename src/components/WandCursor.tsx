@@ -142,6 +142,7 @@ export const WandCursor: React.FC = () => {
 
     let animId = 0;
     let lastTime = performance.now();
+    let canvasDirty = false;
 
     const animate = (now: number) => {
       animId = requestAnimationFrame(animate);
@@ -180,6 +181,16 @@ export const WandCursor: React.FC = () => {
         ring.style.opacity = hoveringInteractive ? '0.9' : '0';
         ring.style.transform = hoveringInteractive ? 'scale(1)' : 'scale(0.55)';
       }
+
+      // Skip full-screen 2D canvas clear/draw when there are no active trails/sparks/rings
+      if (trail.length === 0 && sparks.length === 0 && rings.length === 0) {
+        if (canvasDirty) {
+          ctx.clearRect(0, 0, width, height);
+          canvasDirty = false;
+        }
+        return;
+      }
+      canvasDirty = true;
 
       // Render luminous ribbon trail, sparks & shockwave rings
       ctx.clearRect(0, 0, width, height);
